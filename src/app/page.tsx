@@ -1,103 +1,147 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect } from 'react';
+import Counter from '@/components/Counter';
+import ListView from '@/components/ListView';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [items, setItems] = useState<number[]>([]);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+  useEffect(() => {
+    const savedItems = localStorage.getItem('counterList');
+    if (savedItems) {
+      setItems(JSON.parse(savedItems));
+    }
+  }, []);
+
+  // items to localStorage
+  useEffect(() => {
+    localStorage.setItem('counterList', JSON.stringify(items));
+  }, [items]);
+
+  const handleAdd = (value: number) => {
+    // Prevent duplicates 
+    if (!items.includes(value)) {
+      setItems(prev => [...prev, value]);
+    }
+  };
+
+  const handleClear = () => {
+    setItems([]);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-500/3 rounded-full blur-3xl animate-pulse delay-2000"></div>
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 py-8">
+        <header className="text-center py-6 md:py-8 mb-6 md:mb-8">
+      
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-3 md:mb-4">
+            <span className="bg-gradient-to-r from-primary via-primary/80 to-blue-600 bg-clip-text text-transparent">
+              Counter App
+            </span>
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto px-4">
+            A sleek counter app with list management, sorting, and saved data.
+          </p>
+        </header>
+
+        <main className="mb-8 md:mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 xl:gap-12 items-start">
+            {/* Counter Section */}
+            <div className="space-y-3 md:space-y-4">
+              <div className="text-center">
+                <h2 className="text-xl md:text-2xl font-semibold mb-1 md:mb-2">Counter Control</h2>
+                <p className="text-sm md:text-base text-muted-foreground">Increment, decrement, and add numbers to your collection</p>
+              </div>
+              <div className="flex justify-center">
+                <Counter onAdd={handleAdd} />
+              </div>
+            </div>
+            
+            {/* ListView Section */}
+            <div className="space-y-3 md:space-y-4">
+              <div className="text-center">
+                <h2 className="text-xl md:text-2xl font-semibold mb-1 md:mb-2">Number Collection</h2>
+                <p className="text-sm md:text-base text-muted-foreground">View, sort, and manage your added numbers</p>
+              </div>
+              <div className="flex justify-center">
+                <ListView items={items} onClear={handleClear} />
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden lg:flex justify-center mt-8 lg:mt-10">
+            <div className="relative">
+              <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
+              
+              <div className="relative flex items-center justify-center">
+                <div className="flex items-center gap-3 px-4 md:px-6 py-2 md:py-3 bg-muted/30 rounded-full border border-border/50 backdrop-blur-sm shadow-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-xs md:text-sm text-muted-foreground">Live Sync</span>
+                  </div>
+                  <div className="w-px h-3 md:h-4 bg-border"></div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs md:text-sm text-muted-foreground">
+                      {items.length} {items.length === 1 ? 'item' : 'items'}
+                    </span>
+                  </div>
+                  <div className="w-px h-3 md:h-4 bg-border"></div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs md:text-sm text-muted-foreground">
+                      {items.length > 0 ? `${Math.min(...items)}-${Math.max(...items)}` : 'No data'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile View */}
+          <div className="lg:hidden flex justify-center mt-6">
+            <div className="flex items-center gap-2 px-4 py-2 bg-muted/20 rounded-full border border-border/30">
+              <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-xs text-muted-foreground">
+                {items.length} {items.length === 1 ? 'item' : 'items'} • {items.length > 0 ? `${Math.min(...items)}-${Math.max(...items)}` : 'No data'}
+              </span>
+            </div>
+          </div>
+        </main>
+
+        <footer className="text-center py-6 md:py-8 border-t border-border/50">
+          <div className="flex flex-col md:flex-row items-center justify-center gap-3 md:gap-4 mb-3 md:mb-4">
+            <div className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-xs md:text-sm text-muted-foreground">
+                Next.js 15
+              </span>
+            </div>
+            <div className="hidden md:block w-1 h-1 bg-border rounded-full"></div>
+            <div className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse delay-100"></div>
+              <span className="text-xs md:text-sm text-muted-foreground">
+                Tailwind CSS
+              </span>
+            </div>
+            <div className="hidden md:block w-1 h-1 bg-border rounded-full"></div>
+            <div className="flex items-center gap-2">
+              <div className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-pulse delay-200"></div>
+              <span className="text-xs md:text-sm text-muted-foreground">
+                shadcn/ui
+              </span>
+            </div>
+          </div>
+          <p className="text-xs md:text-sm text-muted-foreground">
+            RAIQA Health Assignment • Data Persistence • List Management • Sorting
+          </p>
+        </footer>
+      </div>
     </div>
   );
 }
